@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>JLCPCB assembly · Lumon Note</title><link rel="stylesheet" href="../style.css">
+<main class="guide"><header><a class="brand" href="../">← Lumon Note</a><a href="./">Documentation</a></header>
+<div class="reader"><nav id="guides" aria-label="Guides"><a href="VERIFY.html" ><b>01</b> Before ordering</a><a href="BOM.html" ><b>02</b> Bill of materials</a><a href="PINMAP.html" ><b>03</b> Pin assignments</a><a href="FLASHING.html" ><b>04</b> Flashing firmware</a><a href="FIRMWARE_NOTES.html" ><b>05</b> Firmware notes</a><a href="pcbway_STACKUP.html" ><b>06</b> Board stackup</a><a href="pcbway_README.html" ><b>07</b> PCBWay assembly</a><a href="jlcpcb_README.html" aria-current="page"><b>08</b> JLCPCB assembly</a><a href="schematic.html" ><b>09</b> Schematic</a><a href="drawing.html" ><b>10</b> Assembly drawing</a></nav><article><a class="jump" href="#guides">Browse all guides ↓</a><small>Hardware / Rev 0.6b</small><h1>Lumon rev 0.6b — JLCPCB order package</h1>
+<h2>Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Upload where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lumon_gerbers.zip</code></td>
+<td>&quot;Add gerber file&quot; (Gerbers for 4 copper layers, mask, paste, silk, outline + Excellon drills, PTH and NPTH separate)</td>
+</tr>
+<tr>
+<td><code>lumon_bom_jlcpcb.csv</code></td>
+<td>PCB Assembly → &quot;Add BOM File&quot; (Comment, Designator, Footprint, LCSC Part #)</td>
+</tr>
+<tr>
+<td><code>lumon_cpl_jlcpcb.csv</code></td>
+<td>PCB Assembly → &quot;Add CPL File&quot; (Designator, Mid X, Mid Y, Layer, Rotation), both sides in one file</td>
+</tr>
+<tr>
+<td><code>../STACKUP.md</code></td>
+<td>read before ordering; paste the impedance request into the order remark</td>
+</tr>
+</tbody>
+</table></div>
+<p>Coordinates are in millimetres from the board's bottom-left corner (the same origin as the Gerbers and drill files).</p>
+<h2>Board options to select</h2>
+<ul>
+<li>Layers <strong>4</strong>, PCB thickness <strong>0.8 mm</strong>, quantity 5 (minimum).</li>
+<li>Impedance control <strong>Yes</strong>, 0.8 mm 4-layer controlled stackup (see STACKUP.md), 90 Ω differential on the USB pairs.</li>
+<li>Via in pad: <strong>epoxy filled and capped</strong> for the 0.20 mm vias in the U5 / U6 / U3 exposed pads.</li>
+<li>Surface finish <strong>ENIG</strong>.</li>
+<li>Min via hole 0.15 mm / 0.30 mm diameter; via covering &quot;tented&quot; for the rest.</li>
+<li>Outer copper 1 oz, inner 0.5 oz.</li>
+<li>Remove order number: &quot;Specify a location&quot; or &quot;Yes&quot; (there is very little free silkscreen).</li>
+</ul>
+<h2>Assembly options</h2>
+<ul>
+<li><strong>Assemble both sides</strong> (PCBA type Standard; the 0.35 mm-pitch QFN and double-sided assembly need Standard, not Economic).</li>
+<li>Tooling holes: &quot;Added by JLCPCB&quot;. The board is small and has rounded corners, so let them add rails/panelise (&quot;Panel by JLCPCB&quot; with edge rails) if the form asks.</li>
+<li>Confirm parts placement: <strong>Yes</strong> (worth the small fee for this board).</li>
+</ul>
+<h2>Check these in the placement preview</h2>
+<p>The CPL has JLCPCB rotation offsets applied for the SOT-23 family (+180°) and QFN/SON-type packages (+270°), and bottom-side angles are mirrored. Offsets for the special parts could not be verified against JLCPCB's own library, so <strong>look at these three in the preview and correct them there if the dot or outline is wrong</strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What &quot;right&quot; looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>U5 ESP32-P4</strong> (bottom)</td>
+<td>Pin 1 at the corner nearest the board's top-left when seen from the top side, i.e. at frame-P (13.6, 16.0). The silkscreen dot is next to it.</td>
+</tr>
+<tr>
+<td><strong>U8 ESP32-C6-MINI-1</strong> (top)</td>
+<td>Antenna end at the board's top edge, right-hand corner; pad 1 at the module's top-left.</td>
+</tr>
+<tr>
+<td><strong>J1 USB-C</strong> (top)</td>
+<td>Opening faces out of the top edge, body sitting in the cutout.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Also check: U4 TPS63802 and U3 BQ24074 pin-1 dots, the three diodes D1–D3 (cathode bar), LED D4 (dome faces the top edge), SW1 (knob faces the left edge), mic MK1 (top side, port down over the 0.8 mm hole).</p>
+<h2>Parts you must supply or approve</h2>
+<p>PCBWay is the main assembler for this board (see <code>../pcbway/README.md</code>); this package is the JLCPCB alternative. Sourcing was checked on 2026-11-12:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Status at LCSC/JLC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32-P4NRW32X (U5)</td>
+<td>LCSC C54540373, 203 in stock (Extended part).</td>
+</tr>
+<tr>
+<td>USB-TYPE-C-016 (J1)</td>
+<td>LCSC C2927036 (DEALON).</td>
+</tr>
+<tr>
+<td>IM73D122V01XTMA1 (MK1)</td>
+<td>LCSC C5563886.</td>
+</tr>
+<tr>
+<td>APFA3010LSEEZGKQBKC (D4), DM3AT-SF-PEJM5 (J3), TS3USB221ARSER (U2), 2520 inductors</td>
+<td>Not confirmed in JLC stock: use Global Sourcing (they come from Digi-Key/Mouser; see the PCBWay BOM notes) or consign.</td>
+</tr>
+<tr>
+<td>Resistors</td>
+<td>The BOM lists Yageo RC0402FR-07 parts; the LCSC column gives the UNI-ROYAL equivalent JLC stocks.</td>
+</tr>
+<tr>
+<td>Battery (leads soldered to the J2 pads), screws, inserts</td>
+<td>Not part of the PCB order.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hand work after delivery: solder the battery leads to the two J2 pads on the underside (check polarity against the <code>+</code> / <code>−</code> silkscreen with a meter first).</p>
+</article></div>
+<footer><a href="../">← 3D viewer</a><a href="#">Back to top ↑</a></footer></main></html>

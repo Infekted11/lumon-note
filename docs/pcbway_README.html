@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PCBWay assembly · Lumon Note</title><link rel="stylesheet" href="../style.css">
+<main class="guide"><header><a class="brand" href="../">← Lumon Note</a><a href="./">Documentation</a></header>
+<div class="reader"><nav id="guides" aria-label="Guides"><a href="VERIFY.html" ><b>01</b> Before ordering</a><a href="BOM.html" ><b>02</b> Bill of materials</a><a href="PINMAP.html" ><b>03</b> Pin assignments</a><a href="FLASHING.html" ><b>04</b> Flashing firmware</a><a href="FIRMWARE_NOTES.html" ><b>05</b> Firmware notes</a><a href="pcbway_STACKUP.html" ><b>06</b> Board stackup</a><a href="pcbway_README.html" aria-current="page"><b>07</b> PCBWay assembly</a><a href="jlcpcb_README.html" ><b>08</b> JLCPCB assembly</a><a href="schematic.html" ><b>09</b> Schematic</a><a href="drawing.html" ><b>10</b> Assembly drawing</a></nav><article><a class="jump" href="#guides">Browse all guides ↓</a><small>Hardware / Rev 0.6b</small><h1>Lumon rev 0.6b — PCBWay PCB + assembly order</h1>
+<p>Upload these four files on PCBWay's &quot;Attach Your Gerber Files&quot; step:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Upload button</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upload Gerbers file</td>
+<td><code>lumon_gerbers.zip</code> (4 copper layers, mask, paste, silk, outline, Excellon drills)</td>
+</tr>
+<tr>
+<td>Parts List (BOM) Upload</td>
+<td><code>lumon_BOM_PCBWay.xlsx</code> (PCBWay's BOM template layout; sourcing notes in the last column)</td>
+</tr>
+<tr>
+<td>Upload Centroid file</td>
+<td><code>lumon_Centroid_PCBWay.xlsx</code> (same data as <code>lumon_Centroid_PCBWay.txt</code>, both sides, mm)</td>
+</tr>
+<tr>
+<td>Upload assembly other files</td>
+<td><code>lumon_Assembly_Drawing.pdf</code> (page 1 top side, page 2 bottom side mirrored; red dot = pin 1)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>STACKUP.md</code> goes in the order notes. The <code>.csv</code> files are the same data as the xlsx files.</p>
+<h2>PCB options</h2>
+<ul>
+<li>Layers <strong>4</strong>, thickness <strong>0.8 mm</strong> (rev 0.6b), size 56 × 26 mm, min track/space <strong>4/4 mil</strong>, min hole <strong>0.15 mm</strong> (0.30 mm via pad).</li>
+<li><strong>Impedance control: yes</strong>: 90 Ω differential on USB_HS_DP/DN (drawn 0.25/0.15 mm on L1 over L2) and the USB_CONN / USB_FS pairs (see STACKUP.md). Please send the stackup you will use for approval.</li>
+<li><strong>Via in pad: yes</strong> — resin filled and copper capped (IPC-4761 Type VII) for the 0.20 mm vias inside the exposed pads of U5, U6 and U3. All other vias tented; none of them touches an SMD land.</li>
+<li>Surface finish <strong>ENIG</strong> (0.35 mm-pitch QFN104). Copper 1 oz outer / 0.5 oz inner.</li>
+<li>Outline: one 9.24 × 5.60 mm edge cutout for the USB-C receptacle and a 15.7 × 6.35 mm corner notch under the ESP32-C6 antenna (both in Edge.Cuts).</li>
+<li><strong>Plated slots (USB-C shell legs): 2 × 0.60 × 1.50 mm and 2 × 0.60 × 1.20 mm</strong> (oval plated holes in the PTH drill file, routed with a 0.60 mm tool).</li>
+</ul>
+<h2>Assembly options</h2>
+<ul>
+<li><strong>Full turnkey, both sides: PCBWay buys every part; the customer supplies nothing.</strong> All SMD apart from the four through-hole shell legs of J1 (hand or selective solder). J2 is two bare battery solder pads on the bottom side (no part; the customer solders the battery leads).</li>
+<li>See the BOM for the line count. TP1–TP14 (test pads) and J2 (battery pads +, −, T) are bare copper and are not assembled. <strong>R7 and R53 are not fitted (DNP)</strong>: they are not in the BOM or the centroid file; leave their pads empty.</li>
+</ul>
+<h2>Sourcing (checked 2026-11-12, see the BOM notes column)</h2>
+<p>Every part was found in stock at a distributor PCBWay buys from (Digi-Key, Mouser, Arrow, Newark, TME, Future) with these exceptions. <strong>Write them in the order remark:</strong></p>
+<ol>
+<li><strong>U5 ESP32-P4NRW32X</strong>: please buy from <strong>LCSC C54540373</strong> (203 in stock). If LCSC runs out, buy from Mouser (356-ESP32-P4NRW32X, 6,745 due 30 Dec 2026) and wait for that delivery rather than substitute.</li>
+<li><strong>J1 DEALON USB-TYPE-C-016</strong>: sold by LCSC only. Please buy <strong>LCSC C2927036</strong>. Do not substitute: the footprint and the board cutout are specific to this part.</li>
+</ol>
+<p>Passives may be replaced with equivalents (same value, tolerance and size, voltage ≥, same or better dielectric). Nothing else should be substituted without approval.</p>
+<h2>Orientation notes for their engineers</h2>
+<ul>
+<li>U5 (ESP32-P4, bottom): the pin-1 dot on the assembly drawing (page 2) marks pad 1.</li>
+<li>U8 (ESP32-C6-MINI-1, top): antenna end at the top board edge, over the copper-free area.</li>
+<li>J1 (USB-C, top): sunk into the edge cutout, opening outward, legs through the four plated slots.</li>
+<li>D4 (Kingbright APFA3010 side-view RGB LED, top): lens toward the top board edge.</li>
+<li>SW1 (side push button, top): knob toward the left board edge.</li>
+<li>J2 (bottom side) is <strong>not a part</strong>: three bare pads for the battery wires and the cell's thermistor. Keep them free of solder paste and parts.</li>
+<li>J1: centroid = body centre (the receptacle sits 2.25 mm behind the board edge line); the four shell legs go through the plated slots (hand or selective solder).</li>
+<li>U8: centroid = module body centre; pin 1 (GND, red dot on the drawing) is the top of the left column, next to the antenna end.</li>
+<li>MK1 (Infineon IM73D122 microphone, <strong>top side</strong>): bottom-port part, port down over the 0.8 mm hole in the board (the hole goes through to the underside). <strong>Do not wash</strong> the board after assembly, keep flux and paste out of the hole on both sides, and don't blow air or vacuum into the hole from the underside. MSL1; it sees both reflow passes.</li>
+<li>Please X-ray U5 (ESP32-P4, 0.35 mm pitch, bottom) and U6 after reflow.</li>
+</ul>
+</article></div>
+<footer><a href="../">← 3D viewer</a><a href="#">Back to top ↑</a></footer></main></html>
