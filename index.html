@@ -2,28 +2,29 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumon Note - Hardware documentation</title>
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="viewer.js?v=4"></script>
+<title>Lumon Note / Interactive 3D assembly</title>
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="preload" href="assembly.glb" as="fetch" crossorigin>
+<script defer src="viewer.js?v=5"></script>
 <main>
-<header><a href="#" class="brand"><span class="signal" aria-hidden="true">.|:|.</span>Lumon Note</a><nav><a href="docs/">Docs</a><a href="#files">Files</a><a href="https://oscarm.dev/" target="_top">Oscar Molina -></a></nav></header>
+<header><a href="#" class="brand"><span class="signal" aria-hidden="true">.|:|.</span>Lumon</a><nav><a href="docs/">Docs</a><a href="#files">Files</a><a href="https://oscarm.dev/" target="_top">Oscar Molina -></a></nav></header>
 <section class="hero">
-<div><small>Hardware prototype / Rev 0.6b</small>
+<div class="intro"><small>Voice recorder / Rev 0.6b</small>
 <h1>Lumon <br>Note<span>.</span></h1>
-<p>A one-button voice recorder that snaps onto the back of your phone. Audio stays on a removable microSD card.</p>
-<a class="cta" href="docs/">Read the docs -></a></div>
+<p>A magnetic voice recorder with one button and local microSD storage.</p>
+<a href="docs/">Hardware docs -></a></div>
 <div class="stage">
-<div class="tools"><small>3D preview</small><div>
+<div class="tools"><div>
 <button disabled id="parts" aria-expanded="false">Parts</button>
 <button disabled id="spin" aria-pressed="false" title="Auto rotate">Rotate</button>
 <button disabled id="reset" aria-label="Reset view" title="Reset view">Reset</button>
 <button disabled id="expand" aria-label="Open fullscreen" title="Fullscreen">Fullscreen -></button></div></div>
-<canvas aria-label="Interactive Lumon Note assembly"></canvas><output>Loading assembly...</output>
-<button id="restore" hidden>Show all</button><div id="pins"></div><aside aria-label="Assembly parts" hidden></aside><div id="info" aria-live="polite" hidden></div>
-<div class="modes"><button disabled data-mode aria-pressed="true">Assembly</button><button disabled data-mode>Exploded</button><button disabled data-mode>PCB</button></div>
-<small class="hint">Drag to rotate / Click for fullscreen</small>
+<canvas tabindex="0" aria-label="Lumon Note. Arrow keys rotate, Enter opens fullscreen."></canvas><output>Loading assembly...</output>
+<button id="restore" hidden>Show all</button><svg class="leaders" aria-hidden="true"></svg><div id="pins"></div><aside aria-label="Assembly parts" hidden></aside><div id="info" aria-live="polite" hidden></div>
+<div class="modes" role="group" aria-label="Model view"><button disabled data-mode aria-pressed="false">Assembly</button><button disabled data-mode aria-pressed="true">Exploded</button><button disabled data-mode aria-pressed="false">PCB</button></div>
+<small class="hint">Drag to rotate / Click to expand</small>
 </div></section>
-<section class="section" id="docs"><div><small>01 / Reference</small><h2>Hardware docs</h2></div>
+<section class="section" id="docs"><div><small>01 / Reference</small><h2>Hardware docs</h2><p>Lumon Note is a one-button voice recorder that attaches magnetically to a phone. A removable microSD card stores the audio.</p></div>
 <div class="rows"><a href="docs/">Documentation <b>All guides -></b></a><a href="docs/schematic.html">Schematic <b>View -></b></a><a href="docs/drawing.html">Assembly drawing <b>View -></b></a></div></section>
 <section class="section" id="files"><div><small>02 / Downloads</small><h2>Design files</h2><p>The archive includes the four-layer PCB, STEP model, Gerbers, PCBWay and JLCPCB files, renders and printable case parts. The case files belong to rev 0.6b. The viewer shows the separate Onshape assembly.</p></div>
 <div class="rows">
