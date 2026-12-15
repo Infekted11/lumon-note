@@ -1,0 +1,28 @@
+ERC report (2026-11-21T00:20:06, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+
+***** Sheet /usb/
+
+***** Sheet /power/
+
+***** Sheet /p4/
+
+***** Sheet /radio/
+
+***** Sheet /sd/
+
+***** Sheet /mic/
+
+***** Sheet /ui/
+
+***** Sheet /debug/
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumon Note — Hardware documentation</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="viewer.js"></script>
+<main>
+<header><a href="#" class="brand"><svg width="34" height="32" viewBox="0 0 34 32" stroke="#ec5325" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M3 14v5m7-11v16M17 3v26m7-21v16m7-11v5"/></svg>Lumon Note</a><nav><a href="#docs">Docs</a><a href="#files">Files</a><a href="https://oscarm.dev/" target="_top">Oscar Molina ↗</a></nav></header>
+<section class="hero">
+<div><small><i></i> Hardware prototype &nbsp; / &nbsp; Rev 0.6b</small>
+<h1>Lumon <br>Note<span>.</span></h1>
+<p>A magnetic voice recorder that fits on the back of a phone. One button starts a recording, and a microSD card keeps the audio on the device.</p>
+<a class="cta" href="#docs">Read the docs &nbsp; ↓</a></div>
+<div class="stage">
+<div class="tools"><small>Fig. 01 &nbsp; / &nbsp; 3D model</small><button disabled id="reset" aria-label="Reset view" title="Reset view">↺</button></div>
+<canvas aria-label="Interactive Lumon Note assembly"></canvas><output>Loading assembly…</output>
+<div class="modes"><button disabled data-mode aria-pressed="true">Assembly</button><button disabled data-mode>Exploded</button><button disabled data-mode>PCB</button></div>
+<small class="hint">Drag to rotate · Scroll or pinch to zoom</small>
+</div>
+</section>
+<section class="section" id="docs"><div><small>01 / Reference</small><h2>Hardware docs</h2><p>The 56 × 26 mm board pairs an ESP32-P4 with an ESP32-C6 for wireless connectivity. An Infineon digital microphone feeds audio to the P4 over I²S.</p><p>Rev 0.6b is a prototype. The firmware notes are untested on hardware. Check USB-C fit on a bare board before assembly.</p></div>
+<div class="rows">
+<a href="docs/VERIFY.html">Before ordering <b>Checklist ↗</b></a>
+<a href="docs/BOM.html">Bill of materials <b>Parts ↗</b></a>
+<a href="docs/PINMAP.html">Pin assignments <b>GPIO ↗</b></a>
+<a href="docs/FLASHING.html">Flashing firmware <b>Guide ↗</b></a>
+<a href="docs/FIRMWARE_NOTES.html">Firmware notes <b>ESP-IDF ↗</b></a>
+</div></section>
+<section class="section" id="files"><div><small>02 / Downloads</small><h2>Design files</h2><p>The archive includes the four-layer PCB, STEP model, Gerbers, PCBWay and JLCPCB files, renders and printable case parts. The case files belong to rev 0.6b. The viewer shows the separate Onshape assembly.</p></div>
+<div class="rows">
+<a href="lumon-rev-0.6b.zip" download>All rev 0.6b files <b>ZIP · 6.2 MB ↓</b></a>
+<a href="docs/lumon_schematic.pdf">Schematic <b>PDF ↗</b></a>
+<a href="lumon_Assembly_Drawing.pdf">Assembly drawing <b>PDF ↗</b></a>
+<a href="lumon.glb" download>Viewer model <b>GLB · 4.3 MB ↓</b></a>
+</div></section>
+<footer><a href="https://oscarm.dev/works/" target="_top">← Oscar Molina</a><a href="#">Back to top ↑</a></footer>
+</main></html>

@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Firmware notes · Lumon Note</title><link rel="stylesheet" href="../style.css"><main class="guide"><header><a href="../#docs">← Lumon Note</a><a href="FIRMWARE_NOTES.md">Markdown ↓</a></header><h1>Lumon rev 0.6 — firmware notes</h1>
+<p>Pin numbers are in <code>PINMAP.md</code>. Nothing here has been run on hardware yet.</p>
+<h2>ESP-IDF version</h2>
+<ul>
+<li><strong>ESP-IDF v5.5.3 or newer (or v6.0+)</strong> for the P4. Espressif's rev v3.x guide requires it. Keep <code>CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n</code> (the default); a project created with an older IDF may carry <code>=y</code>, which makes v3.x chips fail to flash or boot.</li>
+<li>C6: <code>esp-hosted-mcu</code> slave firmware built with the same IDF release. Flash it once through the C6 UART0 test pads (C6_TXD0, C6_RXD0, C6_BOOT, C6_EN), or over the air later.</li>
+<li>In-package PSRAM: enable SPIRAM (hex mode). The bootloader turns on VDDO_PSRAM.</li>
+<li>Flash: 16 MB QIO, 3.3 V. Since rev 0.6b the flash and VDD_FLASHIO run from <strong>VDDO_FLASH</strong> (Espressif's default, R52 0 Ω fitted; R53 to +3V3 is a not-fitted alternative). <strong>Never burn the VDDO_FLASH 1.8 V eFuse</strong> (<code>EFUSE_0PXA_TIEH_SEL_0</code> must stay 0 = 3.3 V): the W25Q128JV is a 3.3 V part.</li>
+</ul>
+<h2>Boot order (first lines of <code>app_main</code>)</h2>
+<ol>
+<li><code>PWR_HOLD</code> (GPIO3) high. Until this happens the board is only on while the button is held or USB is present.</li>
+<li>Read <code>VBUS_DET</code> (GPIO17, digital, 1 = USB present) and <code>BTN_N</code> (GPIO2). If USB is present, run the charger input-limit logic below.</li>
+<li>Leave <code>USB_SEL</code> (GPIO16) alone (pull-up = Serial/JTAG) until High-Speed is wanted.</li>
+<li>Keep <code>C6_PWR_EN</code> (GPIO26) and <code>SD_PWR_EN</code> (GPIO52) low; drive GPIO27–31 low or leave them as inputs. GPIO32/33 are the charger EN1/EN2 (leave low = 100 mA until decided).</li>
+</ol>
+<h2>Charger input limit (rev 0.6b)</h2>
+<p>The BQ24074 starts at <strong>USB100 (100 mA)</strong>: EN1 (GPIO32) and EN2 (GPIO33) have 100 kΩ pull-downs, so any host is safe while the P4 is off or booting. Raise it only when the source allows:</p>
+<ol>
+<li>Read <code>CC_SNS</code> (GPIO21, ADC1_CH5, 12 dB attenuation, average 16 samples). It is (CC1 + CC2)/2: below 0.34 V = default USB power, 0.34–0.63 V = Type-C 1.5 A, above 0.63 V = Type-C 3.0 A.</li>
+<li>1.5 A or 3.0 A advertised → EN2 = 1, EN1 = 0 (ILIM, about 1.03 A minimum with R9 = 1.5 kΩ).</li>
+<li>Default USB power: stay at 100 mA until the High-Speed or Serial/JTAG device is <strong>configured</strong> by the host (TinyUSB mount callback), then EN2 = 0, EN1 = 1 (500 mA). Back to 100 mA on suspend or unplug.</li>
+<li>On unplug (<code>VBUS_DET</code> low) set both low again.</li>
+</ol>
+<p>The charger serves the system load first and charges with what is left (DPPM), up to ISET = 0.59 A. At 100 mA input a recording P4 leaves only tens of mA for the cell; that is expected.</p>
+<p>The battery's NTC (J2 pad T) stops charging below 0 °C and above 50 °C (TS 75 µA bias). <code>CHG_N</code> stays high while the TS fault lasts; nothing to do in firmware.</p>
+<h2>USB switch control</h2>
+<ul>
+<li><code>USB_SEL = 1</code> (default, 100 kΩ pull-up): connector → P4 GPIO24/25, the Full-Speed USB Serial/JTAG port. The ROM bootloader and <code>esptool</code> / <code>idf.py flash monitor</code> work here.</li>
+<li><code>USB_SEL = 0</code> (GPIO16 driven low): connector → P4 High-Speed PHY.</li>
+<li>Sequence for file transfer: confirm VBUS → start TinyUSB (it attaches with D+ pulled up on the HS PHY) → drive <code>USB_SEL</code> low. The host sees Serial/JTAG disconnect and the High-Speed device connect.</li>
+<li>To get the console back, set <code>USB_SEL</code> high again or reset. After any reset the switch is back on Serial/JTAG by itself.</li>
+</ul>
+<h2>TinyUSB High-Speed vendor bulk interface</h2>
+<ul>
+<li><code>esp_tinyusb</code> with <code>CONFIG_TINYUSB_RHPORT_HS</code> (UTMI PHY, <code>USB_OTG_HS</code>), device speed High.</li>
+<li>One vendor-class interface (<code>0xFF</code>), bulk IN + bulk OUT, 512-byte max packet, plus Microsoft OS 2.0 descriptors so Windows binds WinUSB without a driver.</li>
+<li>Protocol suggestion: fixed 16-byte command header (opcode, file id, offset, length), then raw data. Read the card in ≥ 64 kB chunks with DMA-capable buffers and hand them straight to <code>tud_vendor_write</code>; keep the SDMMC and USB tasks on different cores.</li>
+<li>Acceptance test 1: move ≥ 1 GB each way and log bytes / second. Pass is ≥ 10 Mbit/s sustained.</li>
+</ul>
+<h2>Soft power and long-press</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Hardware</th>
+<th>Firmware</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Press while off (battery)</td>
+<td>BTN_RAW lifts EN, 3.3 V starts</td>
+<td>Boot, set <code>PWR_HOLD</code> high within the press (about 0.3 s is enough)</td>
+</tr>
+<tr>
+<td>Long-press while on</td>
+<td>BTN_N low</td>
+<td>After about 2 s: stop recording, close files, LED off, wait for release, <code>PWR_HOLD</code> low. If USB is present the board stays on by design.</td>
+</tr>
+<tr>
+<td>USB plugged in</td>
+<td>VBUS_EN lifts EN. <strong>No reset</strong> unless the button is held (rev 0.6b: Q4 in series with the plug-in reset FET)</td>
+<td>Keep recording. <code>VBUS_DET</code> goes high 20 ms later: start the input-limit logic.</td>
+</tr>
+<tr>
+<td>USB plugged in with the button held</td>
+<td>VBUS rising edge pulls CHIP_PU low for about 10 ms, the button pulls GPIO35 low</td>
+<td>ROM download mode (see below)</td>
+</tr>
+<tr>
+<td>USB removed</td>
+<td>EN now depends on <code>PWR_HOLD</code></td>
+<td>Keep <code>PWR_HOLD</code> high if the user was using the device; otherwise power down.</td>
+</tr>
+<tr>
+<td>Low battery (VBAT_SNS)</td>
+<td>—</td>
+<td>Below about 3.3 V: clean stop, then <code>PWR_HOLD</code> low.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Plugging USB in no longer resets a running recorder (rev 0.6b). Still write audio so a brown-out is harmless: pre-allocated file, data flushed every few seconds, a small journal of the last good offset.</li>
+<li><code>BTN_N</code> is on an LP GPIO, so it can wake the chip from light or deep sleep.</li>
+<li>Battery voltage: <code>VBAT = 2 × ADC1_CH4</code>. The divider is 1 MΩ / 1 MΩ with 100 nF, so use a long sample time and average.</li>
+</ul>
+<h2>VBUS-gated bootloader entry</h2>
+<ul>
+<li>Hold the button, then plug in USB. VBUS resets the P4 (only because the button is held: Q4 completes the reset path); the gate FET (on only while VBUS is present) lets the button pull GPIO35 low; GPIO36 is pulled up. The ROM enters joint download mode on the Serial/JTAG port, which is where the switch points after reset.</li>
+<li>On battery the gate is off, so a press at power-on always boots the application.</li>
+<li>Do not use GPIO35 as an output, and do not add capacitance to it.</li>
+<li>Acceptance test 3: <code>esptool.py --chip esp32p4 chip_id</code> after hold-and-plug.</li>
+</ul>
+<h2>Low-power recording pipeline</h2>
+<ul>
+<li>Microphone: <strong>Infineon IM73D122V01 PDM</strong> (73 dB(A) SNR, 122 dB SPL overload, −26 dBFS). I2S0 in <strong>PDM RX</strong> mode with the hardware PDM-to-PCM converter (<code>i2s_channel_init_pdm_rx_mode</code>, <code>I2S_PDM_RX_SLOT_PCM_FMT_DEFAULT_CONFIG</code>). CLK GPIO50, DIN GPIO54. LR is tied to GND, so the mic drives data on the left slot (falling clock edge). PDM RX exists only on I2S0.</li>
+<li><strong>The PDM clock picks the mic's mode</strong> (datasheet table 5): low-power 450–850 kHz (69 dB SNR, 0.28 mA), normal 1.2–1.65 MHz (71 dB, 0.69 mA), high-performance <strong>2.0–2.6 MHz</strong> (72 dB, 0.75 mA) or <strong>2.9–3.3 MHz</strong> (73 dB, 0.98 mA). Avoid the gaps between the ranges (e.g. 1.024 MHz or 2.7 MHz): the mode is undefined there.
+<ul>
+<li><strong>Best quality (&quot;studio&quot; setting): 48 kHz / 24-bit, clock 3.072 MHz (64 × fs) → 73 dB SNR.</strong> About 144 kB/s, 4.1 GB per 8 h.</li>
+<li>Voice / long runtime: 16 kHz / 16-bit, clock 2.048 MHz (128 × fs) → 72 dB SNR, 32 kB/s.</li>
+<li>The mic needs 20–50 ms after the clock starts before its output is accurate; drop the first 50 ms of each recording.</li>
+</ul>
+</li>
+<li>CPU at 40 MHz (or DFS between 40 and 100 MHz), automatic light sleep disabled at first; enable <code>CONFIG_PM_ENABLE</code> and measure both ways.</li>
+<li>Buffer 64–256 kB in PSRAM, write in bursts with <code>fwrite</code>/<code>write</code> on a pre-allocated FAT or exFAT file, <code>fsync</code> every few seconds.</li>
+<li>C6 rail off (<code>C6_PWR_EN</code> low, GPIO27–33 low). USB PHY and TinyUSB not started. LED off apart from a short blink every few seconds.</li>
+<li>Card rail stays on while recording. Turn it off (<code>SD_PWR_EN</code> low, SD pins low) when idle, and wait ≥ 1 ms after turning it on before initialising the card.</li>
+<li>Acceptance test 2: average battery current over 1 h, radio off. Pass is ≤ 60 mA.</li>
+</ul>
+<h2>SD card</h2>
+<ul>
+<li>SDMMC host slot 0, 4-bit, <code>SDMMC_FREQ_HIGHSPEED</code> (40–50 MHz), 3.3 V only (no UHS-I voltage switch: VDD_IO_5 is fixed at 3.3 V).</li>
+<li>Pull-ups are on the switched rail; also enable the internal pull-ups.</li>
+<li><code>SD_DET</code> (GPIO53) goes low when a card is in (switch to GND, VERIFY polarity on the real socket); enable the internal pull-up.</li>
+</ul>
+<h2>RGB LED</h2>
+<ul>
+<li>LEDC, three channels: red GPIO21, <strong>blue GPIO22, green GPIO23</strong>, 5 kHz, 10–12-bit. <strong>Active low</strong>: duty 0 = full on with <code>output_invert</code>, or invert in code.</li>
+<li>Brightness 0–100 % scales all three duties. Green and blue have little headroom from 3.3 V, so calibrate the white point with per-channel scale factors.</li>
+<li>Set the pins to open-drain or input when off so nothing leaks through the LED.</li>
+<li>Suggested meanings: red = charging (CHG_N low), green = charged (PGOOD_N low and CHG_N high), blue blink = recording, white = transfer.</li>
+</ul>
+<h2>C6 / ESP-Hosted bring-up</h2>
+<ol>
+<li><code>C6_PWR_EN</code> high, wait 10 ms, <code>C6_EN</code> high (or release it; it has a pull-up).</li>
+<li>Host config (<code>esp_hosted</code> component on the P4): transport <strong>SPI</strong>, full duplex, 10 MHz to start (raise toward 26–40 MHz once stable). Pins: CLK GPIO29, MOSI GPIO30, MISO GPIO31, CS GPIO28, handshake GPIO4, data-ready GPIO5, reset GPIO27.</li>
+<li>Slave config (C6 <code>menuconfig</code>): SPI transport with <strong>custom pins</strong> CLK IO6, MOSI IO7, MISO IO2, CS IO3, handshake IO4, data-ready IO5 (the default CS pin, IO10, does not exist on the MINI-1 module).</li>
+<li>Enable Bluetooth LE (NimBLE host on the P4, controller on the C6 over hosted HCI).</li>
+<li>To turn the radio off: stop BLE, <code>C6_EN</code> low, drive GPIO28–30 low and set 31–33 as inputs, then <code>C6_PWR_EN</code> low.</li>
+</ol>
+<h2>Acceptance tests (HARDWARE_SPEC.md §8)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Test</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>≥ 1 GB each way through the vendor bulk interface</td>
+<td>≥ 10 Mbit/s sustained</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Mic → microSD, radio off, 1 h average at the battery</td>
+<td>≤ 60 mA</td>
+</tr>
+<tr>
+<td>3a</td>
+<td>On battery, press</td>
+<td>Boots the application (never the bootloader)</td>
+</tr>
+<tr>
+<td>3b</td>
+<td>Long-press</td>
+<td>Powers off; measure the off-state current (projected 10–18 µA)</td>
+</tr>
+<tr>
+<td>3c</td>
+<td>Hold the button while plugging in USB</td>
+<td><code>esptool</code> connects on the Serial/JTAG port</td>
+</tr>
+</tbody>
+</table></div>
+<p>Board-level checks to add on first power-up: +3V3 = 3.3 V, VDD_HP ≈ 1.1 V once the application runs (EN_DCDC is low in download mode), VSYS = 4.4 V with USB, charge current about 0.59 A.</p>
+<footer><a href="../#docs">← All guides</a><a href="#">Back to top ↑</a></footer></main></html>

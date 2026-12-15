@@ -1,0 +1,199 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flashing firmware · Lumon Note</title><link rel="stylesheet" href="../style.css"><main class="guide"><header><a href="../#docs">← Lumon Note</a><a href="FLASHING.md">Markdown ↓</a></header><h1>Lumon rev 0.6: loading firmware</h1>
+<p>Two chips need firmware:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Chip</th>
+<th>What it runs</th>
+<th>How it gets loaded</th>
+<th>How often</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ESP32-P4</strong> (U5, the main chip)</td>
+<td>The recorder application</td>
+<td><strong>USB-C cable</strong>, nothing else needed</td>
+<td>Every update</td>
+</tr>
+<tr>
+<td><strong>ESP32-C6</strong> (U8, Wi-Fi / Bluetooth)</td>
+<td>Espressif <code>esp-hosted-mcu</code> slave</td>
+<td><strong>Once</strong> through 4 test pads with a USB-serial adapter. After that, updates go from the P4 over SPI.</td>
+<td>Once per board, and only if you want the radio</td>
+</tr>
+</tbody>
+</table></div>
+<p>The recorder works without the C6 firmware; the radio stays powered off.</p>
+<p>No firmware has been written yet (<code>lumon/firmware/</code> is empty). This document describes the procedure for the hardware as built. Pin details are in <code>PINMAP.md</code>; boot behaviour is in <code>FIRMWARE_NOTES.md</code>.</p>
+<hr>
+<h2>1. One-time computer setup</h2>
+<ol>
+<li>Install <strong>ESP-IDF v5.5.3 or newer</strong> (v6.x is fine) with Espressif's installer or the VS Code extension: <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32p4/get-started/">https://docs.espressif.com/projects/esp-idf/en/latest/esp32p4/get-started/</a>.</li>
+<li>On macOS and Linux the board shows up as a USB serial port by itself, so no driver is needed. On Windows 10/11 the built-in driver also works.</li>
+<li>Use a <strong>USB-C data cable</strong>; charge-only cables won't work.</li>
+</ol>
+<h2>2. ESP32-P4: normal flashing (every update)</h2>
+<p>The P4's built-in <strong>USB Serial/JTAG</strong> port is wired to the USB-C connector by default (the USB switch U2 powers up in that position). Plugging in USB also powers the board, even with no battery.</p>
+<pre><code class="language-bash">cd lumon/firmware
+idf.py set-target esp32p4        # first time only
+idf.py menuconfig                # first time: check the settings in section 5
+idf.py build
+idf.py -p /dev/cu.usbmodem* flash monitor
+</code></pre>
+<p><code>esptool</code> resets the chip into download mode through the USB port automatically, so no buttons are needed. Quit the monitor with <code>Ctrl+]</code>.</p>
+<h3>If the port doesn't appear or flashing fails: forced download mode</h3>
+<p>This happens when the running firmware has switched USB to the High-Speed file-transfer port, crashed early, or the flash is blank and the chip is boot-looping.</p>
+<ol>
+<li>Unplug USB.</li>
+<li><strong>Hold the button</strong> (left edge).</li>
+<li><strong>Plug in USB while still holding</strong>, then release after about 1 s.</li>
+</ol>
+<p>Plugging in <strong>with the button held</strong> resets the P4 (rev 0.6b: a plain plug-in no longer resets it) and puts the USB switch back on Serial/JTAG. With USB present the held button pulls GPIO35 low, so the ROM starts in download mode. Check it with:</p>
+<pre><code class="language-bash">esptool.py --chip esp32p4 -p /dev/cu.usbmodem* chip_id
+</code></pre>
+<p>Then run <code>idf.py flash</code> as above. On battery alone the button can never enter download mode, so a pocket press can't brick the device.</p>
+<h3>First flash of a new board</h3>
+<p>New boards arrive from PCBWay with blank flash. Plug in USB and run <code>idf.py flash</code>; if the port won't connect, use the hold-and-plug method once.</p>
+<h2>3. ESP32-C6: one-time radio firmware (optional)</h2>
+<p>You need:</p>
+<ul>
+<li>A <strong>3.3 V USB-to-serial adapter</strong> (CP2102, CH340 or FT232, set to 3.3 V, <strong>never 5 V</strong>).</li>
+<li>4 thin wires, or pogo pins.</li>
+<li>The P4 already flashed with firmware that has a <strong>&quot;C6 flash mode&quot;</strong> (section 5). The C6's supply is switched by the P4 (<code>C6_PWR_EN</code>, GPIO26), so the C6 is unpowered unless the P4 turns it on.</li>
+</ul>
+<p>The test pads are on the <strong>underside</strong>. On the bottom render they are the column of four round pads at the short edge, plus the 2×2 group of power pads:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pad</th>
+<th>Signal</th>
+<th>Connect to adapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TP12</td>
+<td>C6_RXD0</td>
+<td>adapter <strong>TX</strong></td>
+</tr>
+<tr>
+<td>TP11</td>
+<td>C6_TXD0</td>
+<td>adapter <strong>RX</strong></td>
+</tr>
+<tr>
+<td>TP10</td>
+<td>C6_BOOT (IO9)</td>
+<td><strong>GND</strong> while resetting (download mode)</td>
+</tr>
+<tr>
+<td>TP9</td>
+<td>C6_EN</td>
+<td>touch to GND briefly = reset</td>
+</tr>
+<tr>
+<td>TP4</td>
+<td>GND</td>
+<td>adapter <strong>GND</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Steps:</p>
+<ol>
+<li>Plug USB into Lumon. Put the P4 in C6 flash mode (for example, hold the button for 10 s after boot, or send a command on the serial console). That mode sets <code>C6_PWR_EN</code> high and leaves GPIO27–33 as inputs.</li>
+<li>Hold <strong>TP10 to GND</strong>, tap <strong>TP9 to GND</strong> and release it, then release TP10. The C6 is now in its ROM bootloader.</li>
+<li>Build and flash the slave firmware:</li>
+</ol>
+<pre><code class="language-bash">git clone --recursive https://github.com/espressif/esp-hosted-mcu
+cd esp-hosted-mcu/slave
+idf.py set-target esp32c6
+idf.py menuconfig    # Transport: SPI full-duplex; custom pins below
+idf.py build
+idf.py -p /dev/cu.usbserial-* -b 460800 flash
+</code></pre>
+<p>C6 slave SPI pins: CLK IO6, MOSI IO7, MISO IO2, CS IO3, handshake IO4, data-ready IO5. The default CS (IO10) doesn't exist on the MINI-1 module.</p>
+<ol start="4">
+<li>Remove the wires and reset Lumon (unplug and replug USB). Later C6 updates can be sent from the P4 over SPI with esp-hosted's slave OTA, so the pads aren't needed again.</li>
+</ol>
+<h2>4. Optional: have PCBWay program the chips</h2>
+<p>PCBWay's turnkey assembly can program ICs if you upload the binaries (<code>.bin</code> files and a flash map) with the order. This is a file upload, not consigned parts. It costs extra and only makes sense once the firmware is stable. For the first boards, flash them yourself as above.</p>
+<h2>5. Firmware settings that must match this board</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONFIG_ESP32P4_SELECTS_REV_LESS_V3</code></td>
+<td><strong>n</strong></td>
+<td>The board uses rev v3.x silicon. <code>=y</code> makes it fail to boot or flash.</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>16 MB, QIO, 80 MHz</td>
+<td>W25Q128JV on +3V3</td>
+</tr>
+<tr>
+<td>PSRAM</td>
+<td>Enabled, hex mode, 200 MHz</td>
+<td>In-package 32 MB</td>
+</tr>
+<tr>
+<td>Console</td>
+<td>USB Serial/JTAG</td>
+<td>No UART chip on the board. UART0 is only on test pads TP7/TP8.</td>
+</tr>
+<tr>
+<td>First lines of <code>app_main</code></td>
+<td><code>PWR_HOLD</code> (GPIO3) high</td>
+<td>Otherwise the board turns off when the button is released on battery</td>
+</tr>
+<tr>
+<td>Leave GPIO35 alone</td>
+<td>Never an output</td>
+<td>It is the download strap</td>
+</tr>
+<tr>
+<td>C6 flash mode</td>
+<td><code>C6_PWR_EN</code> (GPIO26) high, GPIO27–33 inputs, stay on until reset</td>
+<td>Needed for section 3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Troubleshooting</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No serial port at all</td>
+<td>Charge-only cable; or the firmware switched USB to High-Speed. Use hold-and-plug.</td>
+</tr>
+<tr>
+<td><code>Failed to connect</code></td>
+<td>Hold-and-plug, then retry. Try another USB port or hub.</td>
+</tr>
+<tr>
+<td>Board turns off when unplugged</td>
+<td>The firmware didn't set <code>PWR_HOLD</code>. Expected for blank or test firmware.</td>
+</tr>
+<tr>
+<td>Boot loop with <code>invalid chip revision</code></td>
+<td>Set <code>CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n</code> and rebuild.</td>
+</tr>
+<tr>
+<td>C6: <code>No serial data received</code></td>
+<td>TX/RX swapped, C6 not powered (P4 not in C6 flash mode), or TP10 released before the reset.</td>
+</tr>
+</tbody>
+</table></div>
+<footer><a href="../#docs">← All guides</a><a href="#">Back to top ↑</a></footer></main></html>

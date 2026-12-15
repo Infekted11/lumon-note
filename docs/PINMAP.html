@@ -1,0 +1,502 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pin assignments · Lumon Note</title><link rel="stylesheet" href="../style.css"><main class="guide"><header><a href="../#docs">← Lumon Note</a><a href="PINMAP.md">Markdown ↓</a></header><h1>Lumon rev 0.6 — pin maps</h1>
+<h2>ESP32-P4 (U5, QFN104)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>GPIO</th>
+<th>Pin</th>
+<th>Net</th>
+<th>Use</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>BTN_N</td>
+<td>Button, active low</td>
+<td>LP GPIO, usable as a wake source. 100 kΩ pull-up to +3V3.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>PWR_HOLD</td>
+<td>Soft-power hold, active high</td>
+<td>LP GPIO. Set high first thing at boot; release to power off.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>C6_HS</td>
+<td>← C6 IO4 (handshake)</td>
+<td>LP GPIO</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5</td>
+<td>C6_DR</td>
+<td>← C6 IO5 (data ready)</td>
+<td>LP GPIO</td>
+</tr>
+<tr>
+<td>16</td>
+<td>17</td>
+<td>USB_SEL</td>
+<td>USB switch select</td>
+<td>100 kΩ pull-up. <strong>1 = Serial/JTAG (default), 0 = High-Speed.</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>16</td>
+<td>LED_R</td>
+<td>RGB LED red cathode through 330 Ω</td>
+<td>LEDC, <strong>active low</strong> (moved from GPIO21 in rev 0.6b)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>18</td>
+<td>VBUS_DET</td>
+<td>USB present, <strong>digital</strong>: 1 = VBUS above 4.09 V (falling; ~4.2 V rising)</td>
+<td>TPS3808 U11 open-drain output, 100 kΩ pull-up to +3V3. Safe with the P4 unpowered (it never sees VBUS). Use it for the esp-usb VBUS monitor. 20 ms delay after VBUS appears.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>19</td>
+<td>CHG_N</td>
+<td>Charger: charging, active low</td>
+<td>100 kΩ pull-up</td>
+</tr>
+<tr>
+<td>19</td>
+<td>20</td>
+<td>PGOOD_N</td>
+<td>Charger: input good, active low</td>
+<td>100 kΩ pull-up</td>
+</tr>
+<tr>
+<td>20</td>
+<td>22</td>
+<td>VBAT_SNS</td>
+<td>Battery voltage / 2</td>
+<td>ADC1_CH4, 1 MΩ / 1 MΩ + 100 nF</td>
+</tr>
+<tr>
+<td>21</td>
+<td>23</td>
+<td>CC_SNS</td>
+<td>Type-C current advertisement, analog</td>
+<td>ADC1_CH5. (CC1 + CC2)/2 through 100 kΩ each, 10 nF. ≈ 0.21 V default USB, ≈ 0.47 V 1.5 A, ≈ 0.86 V 3.0 A (thresholds 0.34 V / 0.63 V).</td>
+</tr>
+<tr>
+<td>22 / 23</td>
+<td>24 / 25</td>
+<td><strong>LED_B</strong> / <strong>LED_G</strong></td>
+<td>RGB LED cathodes through 100 / 330 Ω (blue / green)</td>
+<td>LEDC, <strong>active low</strong>. GPIO22 is blue and GPIO23 green (swapped to match the APFA3010 pad order)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>52</td>
+<td>USB_FS_DN</td>
+<td>Serial/JTAG D−</td>
+<td>via the switch</td>
+</tr>
+<tr>
+<td>25</td>
+<td>53</td>
+<td>USB_FS_DP</td>
+<td>Serial/JTAG D+</td>
+<td>via the switch</td>
+</tr>
+<tr>
+<td>26</td>
+<td>55</td>
+<td>C6_PWR_EN</td>
+<td>C6 rail enable, active high</td>
+<td>100 kΩ pull-down</td>
+</tr>
+<tr>
+<td>27</td>
+<td>56</td>
+<td>C6_EN</td>
+<td>C6 reset / enable</td>
+<td>10 kΩ pull-up to VDD_RF + 1 µF</td>
+</tr>
+<tr>
+<td>28</td>
+<td>57</td>
+<td>C6_SPI_CS</td>
+<td>→ C6 IO3</td>
+<td></td>
+</tr>
+<tr>
+<td>29</td>
+<td>58</td>
+<td>C6_SPI_CLK</td>
+<td>→ 33 Ω → C6 IO6</td>
+<td></td>
+</tr>
+<tr>
+<td>30</td>
+<td>60</td>
+<td>C6_SPI_MOSI</td>
+<td>→ 33 Ω → C6 IO7</td>
+<td></td>
+</tr>
+<tr>
+<td>31</td>
+<td>61</td>
+<td>C6_SPI_MISO</td>
+<td>← 33 Ω ← C6 IO2</td>
+<td></td>
+</tr>
+<tr>
+<td>32</td>
+<td>63</td>
+<td>CHG_EN1</td>
+<td>Charger input limit, EN1</td>
+<td>100 kΩ pull-down (rev 0.6b). See the table below.</td>
+</tr>
+<tr>
+<td>33</td>
+<td>64</td>
+<td>CHG_EN2</td>
+<td>Charger input limit, EN2</td>
+<td>100 kΩ pull-down (rev 0.6b).</td>
+</tr>
+<tr>
+<td>34</td>
+<td>65</td>
+<td>STRAP34</td>
+<td>strap only</td>
+<td>10 kΩ pull-up</td>
+</tr>
+<tr>
+<td>35</td>
+<td>66</td>
+<td>BOOT</td>
+<td>boot strap</td>
+<td>10 kΩ pull-up; pulled low by the button only while VBUS is present</td>
+</tr>
+<tr>
+<td>36</td>
+<td>68</td>
+<td>STRAP36</td>
+<td>strap only</td>
+<td>10 kΩ pull-up</td>
+</tr>
+<tr>
+<td>37 / 38</td>
+<td>69 / 70</td>
+<td>U0TXD / U0RXD</td>
+<td>UART0</td>
+<td>test pads</td>
+</tr>
+<tr>
+<td>39–42</td>
+<td>80–83</td>
+<td>SD_D0–SD_D3</td>
+<td>SDMMC slot 0 data</td>
+<td>10 kΩ pull-ups to VDD_SD</td>
+</tr>
+<tr>
+<td>43</td>
+<td>84</td>
+<td>SD_CLK</td>
+<td>SDMMC clock</td>
+<td>33 Ω series at the P4</td>
+</tr>
+<tr>
+<td>44</td>
+<td>86</td>
+<td>SD_CMD</td>
+<td>SDMMC command</td>
+<td>10 kΩ pull-up to VDD_SD</td>
+</tr>
+<tr>
+<td>54</td>
+<td>98</td>
+<td>MIC_DATA</td>
+<td>PDM microphone data (IM73D122)</td>
+<td>100 kΩ pull-down</td>
+</tr>
+<tr>
+<td>50</td>
+<td>93</td>
+<td>MIC_CLK</td>
+<td>PDM microphone clock (2.048 MHz suggested)</td>
+<td></td>
+</tr>
+<tr>
+<td>51</td>
+<td>94</td>
+<td>—</td>
+<td>unused (was I2S WS for the old ICS-43434)</td>
+<td></td>
+</tr>
+<tr>
+<td>52</td>
+<td>95</td>
+<td>SD_PWR_EN</td>
+<td>Card rail enable, active high</td>
+<td>100 kΩ pull-down</td>
+</tr>
+<tr>
+<td>53</td>
+<td>97</td>
+<td>SD_DET</td>
+<td>Card detect switch to GND</td>
+<td>enable the internal pull-up</td>
+</tr>
+<tr>
+<td>—</td>
+<td>49 / 50</td>
+<td>USB_HS_DN / USB_HS_DP</td>
+<td>High-Speed PHY</td>
+<td>via the switch</td>
+</tr>
+<tr>
+<td>—</td>
+<td>27–33</td>
+<td>FLASH_*</td>
+<td>QSPI flash</td>
+<td>flash and VDD_FLASHIO on FLASH_VCC = VDDO_FLASH through R52 (R53 to +3V3 not fitted)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>99 / 100</td>
+<td>XTAL_N / XTAL_P</td>
+<td>40 MHz crystal</td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td>103</td>
+<td>CHIP_PU</td>
+<td>reset</td>
+<td>10 kΩ + 1 µF, button-qualified plug-in reset (Q1 + Q4), test pad TP5</td>
+</tr>
+<tr>
+<td>—</td>
+<td>78 / 79</td>
+<td>HP_FB / HP_EN</td>
+<td>core DC-DC feedback / enable</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>All other GPIOs (0, 1, 6–14, 45–49, 51) and the MIPI pins are unconnected.
+GPIO10–13, 32–34 and 45–49 sit under the microSD socket's no-copper areas on the top layer, so they cannot take a via there; CHG_EN1/CHG_EN2 on GPIO32/33 leave on L4 and change layer outside the socket. GPIO34 keeps only its strap pull-up.</p>
+<h3>Charger input current (BQ24074 EN2 / EN1, both pulled down)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>EN2 (GPIO33)</th>
+<th>EN1 (GPIO32)</th>
+<th>Input limit</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><strong>100 mA (USB100)</strong></td>
+<td>Power-up default, P4 off or in reset, unknown source</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>500 mA (USB500)</td>
+<td>After USB enumeration (device configured), or CC_SNS shows default USB on a USB 3.x port</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>ILIM: 1.03–1.15 A (R9 1.5 kΩ, K 1550–1720 AΩ)</td>
+<td>CC_SNS shows Type-C 1.5 A or 3.0 A</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>standby (USB suspend)</td>
+<td>USB suspend</td>
+</tr>
+</tbody>
+</table></div>
+<p>The charger always serves the system first (DPPM): the charge current is whatever is left of the input limit, capped at ISET (0.59 A).</p>
+<h3>Supplies</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pins</th>
+<th>Rail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD_LP 9, VDD_IO_0 21, VDD_IO_4 62, VDD_IO_5 85, VDD_IO_6 96, VDD_ANA 101, VDD_BAT 102, VDD_USBPHY 51, VDD_LDO 75, VDD_DCDCC 77</td>
+<td>+3V3</td>
+</tr>
+<tr>
+<td>VDD_HP_0..3 (26, 54, 76, 91)</td>
+<td>VDD_HP, 1.1 V from the TLV62569</td>
+</tr>
+<tr>
+<td>VDD_FLASHIO 30 + flash VCC</td>
+<td>+3V3 (VDDO_FLASH 71 only has its 1 µF; see DECISIONS.md)</td>
+</tr>
+<tr>
+<td>VDDO_PSRAM 72 → VDD_PSRAM_0/1 (59, 67)</td>
+<td>VDD_PSRAM (1.9 V, enabled by the bootloader)</td>
+</tr>
+<tr>
+<td>VDDO_3 73, VDDO_4 74</td>
+<td>1 µF each, unused</td>
+</tr>
+<tr>
+<td>VDD_MIPI_DPHY 41</td>
+<td>open (MIPI unused)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Strapping-pin review</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Function</th>
+<th>Level on this board</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO35</td>
+<td>Boot mode. 1 = SPI boot, 0 (with GPIO36 = 1) = joint download</td>
+<td>Pull-up. Low only when <strong>button held and VBUS present</strong> (gate FET on VBUS_EN).</td>
+<td>On battery a press can never enter download mode. Hold + plug gives download mode.</td>
+</tr>
+<tr>
+<td>GPIO36</td>
+<td>Must be 1 for download boot; also ROM message control</td>
+<td>Pull-up</td>
+<td>Download boot available. ROM messages printed on UART0.</td>
+</tr>
+<tr>
+<td>GPIO34</td>
+<td>JTAG signal source</td>
+<td>Pull-up</td>
+<td>With default eFuses JTAG stays on USB Serial/JTAG. VERIFY against the TRM boot-control chapter.</td>
+</tr>
+<tr>
+<td>GPIO37</td>
+<td>Boot mode detail (UART0 TX)</td>
+<td>Floating at reset, test pad only</td>
+<td>&quot;any&quot; is allowed for both boot modes.</td>
+</tr>
+<tr>
+<td>GPIO38</td>
+<td>Boot mode detail (UART0 RX)</td>
+<td>Floating at reset, test pad only</td>
+<td>Same.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hold time: straps must stay valid 3 ms after CHIP_PU rises. The reset pulse (only with the button held) is about 10 ms and the CHIP_PU RC adds about 10 ms; a finger on the button easily covers that.
+No capacitor is fitted on GPIO35, as the checklist requires.</p>
+<h2>ESP32-C6-MINI-1 (U8)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Module pin</th>
+<th>Name</th>
+<th>Net</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>3V3</td>
+<td>VDD_RF</td>
+<td>Switched 3.3 V (TPS22917)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>EN</td>
+<td>C6_EN</td>
+<td>P4 GPIO27, 10 kΩ pull-up + 1 µF, test pad</td>
+</tr>
+<tr>
+<td>15</td>
+<td>IO6</td>
+<td>C6_CLK_M</td>
+<td>SPI CLK (33 Ω from P4 GPIO29)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>IO7</td>
+<td>C6_MOSI_M</td>
+<td>SPI MOSI (33 Ω from P4 GPIO30)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>IO2</td>
+<td>C6_MISO_M</td>
+<td>SPI MISO (33 Ω to P4 GPIO31)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>IO3</td>
+<td>C6_SPI_CS</td>
+<td>SPI CS (P4 GPIO28)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>IO4</td>
+<td>C6_HS</td>
+<td>Handshake (P4 GPIO4)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>IO5</td>
+<td>C6_DR</td>
+<td>Data ready (P4 GPIO5)</td>
+</tr>
+<tr>
+<td>22</td>
+<td>IO8</td>
+<td>C6_IO8</td>
+<td>10 kΩ pull-up (must be 1 for download boot)</td>
+</tr>
+<tr>
+<td>23</td>
+<td>IO9</td>
+<td>C6_BOOT</td>
+<td>Boot strap, internal pull-up, test pad</td>
+</tr>
+<tr>
+<td>30 / 31</td>
+<td>RXD0 / TXD0</td>
+<td>C6_RXD0 / C6_TXD0</td>
+<td>UART0 test pads (flashing the C6)</td>
+</tr>
+<tr>
+<td>1, 2, 11, 14, 36–53</td>
+<td>GND</td>
+<td>GND</td>
+<td></td>
+</tr>
+<tr>
+<td>others</td>
+<td>—</td>
+<td>unconnected</td>
+<td>IO0, IO1, IO12–15, IO18–23, NC pins</td>
+</tr>
+</tbody>
+</table></div>
+<p>C6 strapping: IO8 pulled up, IO9 high by default (SPI boot), IO15 open (JTAG default). IO4/IO5 (handshake / data ready) are only strapping pins for SDIO sampling edges and are driven by the C6 itself after reset.
+While VDD_RF is off, P4 GPIO27–33 must be driven low or left as inputs.</p>
+<footer><a href="../#docs">← All guides</a><a href="#">Back to top ↑</a></footer></main></html>
