@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pin assignments · Lumon Note</title><link rel="stylesheet" href="../style.css">
-<main class="guide"><header><a class="brand" href="../">← Lumon Note</a><a href="./">Documentation</a></header>
-<div class="reader"><nav id="guides" aria-label="Guides"><a href="VERIFY.html" ><b>01</b> Before ordering</a><a href="BOM.html" ><b>02</b> Bill of materials</a><a href="PINMAP.html" aria-current="page"><b>03</b> Pin assignments</a><a href="FLASHING.html" ><b>04</b> Flashing firmware</a><a href="FIRMWARE_NOTES.html" ><b>05</b> Firmware notes</a><a href="pcbway_STACKUP.html" ><b>06</b> Board stackup</a><a href="pcbway_README.html" ><b>07</b> PCBWay assembly</a><a href="jlcpcb_README.html" ><b>08</b> JLCPCB assembly</a><a href="schematic.html" ><b>09</b> Schematic</a><a href="drawing.html" ><b>10</b> Assembly drawing</a></nav><article><a class="jump" href="#guides">Browse all guides ↓</a><small>Hardware / Rev 0.6b</small><h1>Lumon rev 0.6 — pin maps</h1>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pin assignments / Lumon Note</title><link rel="stylesheet" href="../style.css?v=4">
+<main class="guide"><header><a class="brand" href="../">&lt;- Lumon Note</a><a href="./">Documentation</a></header>
+<div class="reader"><div class="directory"><button class="jump" aria-expanded="false" aria-controls="guides" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Browse guides</button><nav id="guides" aria-label="Guides"><a href="VERIFY.html" ><b>01</b> Before ordering</a><a href="BOM.html" ><b>02</b> Bill of materials</a><a href="PINMAP.html" aria-current="page"><b>03</b> Pin assignments</a><a href="FLASHING.html" ><b>04</b> Flashing firmware</a><a href="FIRMWARE_NOTES.html" ><b>05</b> Firmware notes</a><a href="pcbway_STACKUP.html" ><b>06</b> Board stackup</a><a href="pcbway_README.html" ><b>07</b> PCBWay assembly</a><a href="jlcpcb_README.html" ><b>08</b> JLCPCB assembly</a><a href="schematic.html" ><b>09</b> Schematic</a><a href="drawing.html" ><b>10</b> Assembly drawing</a></nav></div><article><small>Hardware / Rev 0.6b</small><h1>Lumon rev 0.6 — pin maps</h1>
 <h2>ESP32-P4 (U5, QFN104)</h2>
 <div class="scroll"><table>
 <thead>
@@ -32,14 +32,14 @@
 <td>4</td>
 <td>4</td>
 <td>C6_HS</td>
-<td>← C6 IO4 (handshake)</td>
+<td>&lt;- C6 IO4 (handshake)</td>
 <td>LP GPIO</td>
 </tr>
 <tr>
 <td>5</td>
 <td>5</td>
 <td>C6_DR</td>
-<td>← C6 IO5 (data ready)</td>
+<td>&lt;- C6 IO5 (data ready)</td>
 <td>LP GPIO</td>
 </tr>
 <tr>
@@ -130,28 +130,28 @@
 <td>28</td>
 <td>57</td>
 <td>C6_SPI_CS</td>
-<td>→ C6 IO3</td>
+<td>-&gt; C6 IO3</td>
 <td></td>
 </tr>
 <tr>
 <td>29</td>
 <td>58</td>
 <td>C6_SPI_CLK</td>
-<td>→ 33 Ω → C6 IO6</td>
+<td>-&gt; 33 Ω -&gt; C6 IO6</td>
 <td></td>
 </tr>
 <tr>
 <td>30</td>
 <td>60</td>
 <td>C6_SPI_MOSI</td>
-<td>→ 33 Ω → C6 IO7</td>
+<td>-&gt; 33 Ω -&gt; C6 IO7</td>
 <td></td>
 </tr>
 <tr>
 <td>31</td>
 <td>61</td>
 <td>C6_SPI_MISO</td>
-<td>← 33 Ω ← C6 IO2</td>
+<td>&lt;- 33 Ω &lt;- C6 IO2</td>
 <td></td>
 </tr>
 <tr>
@@ -351,7 +351,7 @@ GPIO10–13, 32–34 and 45–49 sit under the microSD socket's no-copper areas 
 <td>+3V3 (VDDO_FLASH 71 only has its 1 µF; see DECISIONS.md)</td>
 </tr>
 <tr>
-<td>VDDO_PSRAM 72 → VDD_PSRAM_0/1 (59, 67)</td>
+<td>VDDO_PSRAM 72 -&gt; VDD_PSRAM_0/1 (59, 67)</td>
 <td>VDD_PSRAM (1.9 V, enabled by the bootloader)</td>
 </tr>
 <tr>
@@ -502,5 +502,5 @@ No capacitor is fitted on GPIO35, as the checklist requires.</p>
 </table></div>
 <p>C6 strapping: IO8 pulled up, IO9 high by default (SPI boot), IO15 open (JTAG default). IO4/IO5 (handshake / data ready) are only strapping pins for SDIO sampling edges and are driven by the C6 itself after reset.
 While VDD_RF is off, P4 GPIO27–33 must be driven low or left as inputs.</p>
-</article></div>
-<footer><a href="../">← 3D viewer</a><a href="#">Back to top ↑</a></footer></main></html>
+<a class="next" href="FLASHING.html">Next / Flashing firmware -></a></article></div>
+<footer><a href="../">&lt;- 3D viewer</a><a href="#">Back to top [^]</a></footer></main></html>

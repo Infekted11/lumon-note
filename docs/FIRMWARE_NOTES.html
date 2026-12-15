@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Firmware notes · Lumon Note</title><link rel="stylesheet" href="../style.css">
-<main class="guide"><header><a class="brand" href="../">← Lumon Note</a><a href="./">Documentation</a></header>
-<div class="reader"><nav id="guides" aria-label="Guides"><a href="VERIFY.html" ><b>01</b> Before ordering</a><a href="BOM.html" ><b>02</b> Bill of materials</a><a href="PINMAP.html" ><b>03</b> Pin assignments</a><a href="FLASHING.html" ><b>04</b> Flashing firmware</a><a href="FIRMWARE_NOTES.html" aria-current="page"><b>05</b> Firmware notes</a><a href="pcbway_STACKUP.html" ><b>06</b> Board stackup</a><a href="pcbway_README.html" ><b>07</b> PCBWay assembly</a><a href="jlcpcb_README.html" ><b>08</b> JLCPCB assembly</a><a href="schematic.html" ><b>09</b> Schematic</a><a href="drawing.html" ><b>10</b> Assembly drawing</a></nav><article><a class="jump" href="#guides">Browse all guides ↓</a><small>Hardware / Rev 0.6b</small><h1>Lumon rev 0.6 — firmware notes</h1>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Firmware notes / Lumon Note</title><link rel="stylesheet" href="../style.css?v=4">
+<main class="guide"><header><a class="brand" href="../">&lt;- Lumon Note</a><a href="./">Documentation</a></header>
+<div class="reader"><div class="directory"><button class="jump" aria-expanded="false" aria-controls="guides" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Browse guides</button><nav id="guides" aria-label="Guides"><a href="VERIFY.html" ><b>01</b> Before ordering</a><a href="BOM.html" ><b>02</b> Bill of materials</a><a href="PINMAP.html" ><b>03</b> Pin assignments</a><a href="FLASHING.html" ><b>04</b> Flashing firmware</a><a href="FIRMWARE_NOTES.html" aria-current="page"><b>05</b> Firmware notes</a><a href="pcbway_STACKUP.html" ><b>06</b> Board stackup</a><a href="pcbway_README.html" ><b>07</b> PCBWay assembly</a><a href="jlcpcb_README.html" ><b>08</b> JLCPCB assembly</a><a href="schematic.html" ><b>09</b> Schematic</a><a href="drawing.html" ><b>10</b> Assembly drawing</a></nav></div><article><small>Hardware / Rev 0.6b</small><h1>Lumon rev 0.6 — firmware notes</h1>
 <p>Pin numbers are in <code>PINMAP.md</code>. Nothing here has been run on hardware yet.</p>
 <h2>ESP-IDF version</h2>
 <ul>
@@ -21,7 +21,7 @@
 <p>The BQ24074 starts at <strong>USB100 (100 mA)</strong>: EN1 (GPIO32) and EN2 (GPIO33) have 100 kΩ pull-downs, so any host is safe while the P4 is off or booting. Raise it only when the source allows:</p>
 <ol>
 <li>Read <code>CC_SNS</code> (GPIO21, ADC1_CH5, 12 dB attenuation, average 16 samples). It is (CC1 + CC2)/2: below 0.34 V = default USB power, 0.34–0.63 V = Type-C 1.5 A, above 0.63 V = Type-C 3.0 A.</li>
-<li>1.5 A or 3.0 A advertised → EN2 = 1, EN1 = 0 (ILIM, about 1.03 A minimum with R9 = 1.5 kΩ).</li>
+<li>1.5 A or 3.0 A advertised -&gt; EN2 = 1, EN1 = 0 (ILIM, about 1.03 A minimum with R9 = 1.5 kΩ).</li>
 <li>Default USB power: stay at 100 mA until the High-Speed or Serial/JTAG device is <strong>configured</strong> by the host (TinyUSB mount callback), then EN2 = 0, EN1 = 1 (500 mA). Back to 100 mA on suspend or unplug.</li>
 <li>On unplug (<code>VBUS_DET</code> low) set both low again.</li>
 </ol>
@@ -29,9 +29,9 @@
 <p>The battery's NTC (J2 pad T) stops charging below 0 °C and above 50 °C (TS 75 µA bias). <code>CHG_N</code> stays high while the TS fault lasts; nothing to do in firmware.</p>
 <h2>USB switch control</h2>
 <ul>
-<li><code>USB_SEL = 1</code> (default, 100 kΩ pull-up): connector → P4 GPIO24/25, the Full-Speed USB Serial/JTAG port. The ROM bootloader and <code>esptool</code> / <code>idf.py flash monitor</code> work here.</li>
-<li><code>USB_SEL = 0</code> (GPIO16 driven low): connector → P4 High-Speed PHY.</li>
-<li>Sequence for file transfer: confirm VBUS → start TinyUSB (it attaches with D+ pulled up on the HS PHY) → drive <code>USB_SEL</code> low. The host sees Serial/JTAG disconnect and the High-Speed device connect.</li>
+<li><code>USB_SEL = 1</code> (default, 100 kΩ pull-up): connector -&gt; P4 GPIO24/25, the Full-Speed USB Serial/JTAG port. The ROM bootloader and <code>esptool</code> / <code>idf.py flash monitor</code> work here.</li>
+<li><code>USB_SEL = 0</code> (GPIO16 driven low): connector -&gt; P4 High-Speed PHY.</li>
+<li>Sequence for file transfer: confirm VBUS -&gt; start TinyUSB (it attaches with D+ pulled up on the HS PHY) -&gt; drive <code>USB_SEL</code> low. The host sees Serial/JTAG disconnect and the High-Speed device connect.</li>
 <li>To get the console back, set <code>USB_SEL</code> high again or reset. After any reset the switch is back on Serial/JTAG by itself.</li>
 </ul>
 <h2>TinyUSB High-Speed vendor bulk interface</h2>
@@ -100,8 +100,8 @@
 <li>Microphone: <strong>Infineon IM73D122V01 PDM</strong> (73 dB(A) SNR, 122 dB SPL overload, −26 dBFS). I2S0 in <strong>PDM RX</strong> mode with the hardware PDM-to-PCM converter (<code>i2s_channel_init_pdm_rx_mode</code>, <code>I2S_PDM_RX_SLOT_PCM_FMT_DEFAULT_CONFIG</code>). CLK GPIO50, DIN GPIO54. LR is tied to GND, so the mic drives data on the left slot (falling clock edge). PDM RX exists only on I2S0.</li>
 <li><strong>The PDM clock picks the mic's mode</strong> (datasheet table 5): low-power 450–850 kHz (69 dB SNR, 0.28 mA), normal 1.2–1.65 MHz (71 dB, 0.69 mA), high-performance <strong>2.0–2.6 MHz</strong> (72 dB, 0.75 mA) or <strong>2.9–3.3 MHz</strong> (73 dB, 0.98 mA). Avoid the gaps between the ranges (e.g. 1.024 MHz or 2.7 MHz): the mode is undefined there.
 <ul>
-<li><strong>Best quality (&quot;studio&quot; setting): 48 kHz / 24-bit, clock 3.072 MHz (64 × fs) → 73 dB SNR.</strong> About 144 kB/s, 4.1 GB per 8 h.</li>
-<li>Voice / long runtime: 16 kHz / 16-bit, clock 2.048 MHz (128 × fs) → 72 dB SNR, 32 kB/s.</li>
+<li><strong>Best quality (&quot;studio&quot; setting): 48 kHz / 24-bit, clock 3.072 MHz (64 × fs) -&gt; 73 dB SNR.</strong> About 144 kB/s, 4.1 GB per 8 h.</li>
+<li>Voice / long runtime: 16 kHz / 16-bit, clock 2.048 MHz (128 × fs) -&gt; 72 dB SNR, 32 kB/s.</li>
 <li>The mic needs 20–50 ms after the clock starts before its output is accurate; drop the first 50 ms of each recording.</li>
 </ul>
 </li>
@@ -149,7 +149,7 @@
 </tr>
 <tr>
 <td>2</td>
-<td>Mic → microSD, radio off, 1 h average at the battery</td>
+<td>Mic -&gt; microSD, radio off, 1 h average at the battery</td>
 <td>≤ 60 mA</td>
 </tr>
 <tr>
@@ -170,5 +170,5 @@
 </tbody>
 </table></div>
 <p>Board-level checks to add on first power-up: +3V3 = 3.3 V, VDD_HP ≈ 1.1 V once the application runs (EN_DCDC is low in download mode), VSYS = 4.4 V with USB, charge current about 0.59 A.</p>
-</article></div>
-<footer><a href="../">← 3D viewer</a><a href="#">Back to top ↑</a></footer></main></html>
+<a class="next" href="pcbway_STACKUP.html">Next / Board stackup -></a></article></div>
+<footer><a href="../">&lt;- 3D viewer</a><a href="#">Back to top [^]</a></footer></main></html>
