@@ -256,3 +256,13 @@ aside{top:auto;bottom:95px}
 @media(max-height:530px){.full .modes{bottom:10px}}
 @media(max-width:365px){header nav .brand{font-size:18px}header .action{padding:0 8px}}
 @media(min-width:901px) and (max-width:1030px){.tools{right:10px}.tools button,#expand{padding:0 6px;font-size:9px}}
+
+header nav .author{display:grid;color:var(--blue)}
+@media(max-width:900px){header nav .author+.action{margin-left:0}}
+@media(max-width:600px){
+  header{height:88px}
+  header nav{flex-wrap:wrap}
+  header nav a{height:44px}
+  header nav .author{order:-1;width:100%;border:0;border-bottom:1px solid var(--rule)}
+  header nav .author+.action{margin-left:auto}
+}
